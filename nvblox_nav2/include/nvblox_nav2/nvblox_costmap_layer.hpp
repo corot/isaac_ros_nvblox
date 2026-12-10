@@ -24,6 +24,8 @@
 #include <string>
 #include <memory>
 #include <mutex>
+#include <vector>
+#include <geometry_msgs/msg/point.hpp>
 #include <nav2_costmap_2d/costmap_layer.hpp>
 #include <nav2_costmap_2d/layer.hpp>
 #include <nav2_costmap_2d/layered_costmap.hpp>
@@ -71,6 +73,8 @@ private:
   float inflation_distance_ = 0.5f;
   // This should not include any "special" values like 255.
   uint8_t max_cost_value_ = 252;
+  // Clears the cells under the robot footprint, as Nav2's obstacle layer does.
+  bool footprint_clearing_enabled_ = false;
 
   // Subscribers
   rclcpp::Subscription<nvblox_msgs::msg::DistanceMapSlice>::SharedPtr
@@ -80,6 +84,9 @@ private:
 
   // State
   nvblox_msgs::msg::DistanceMapSlice::ConstSharedPtr slice_;
+
+  // Robot footprint at the pose of the last updateBounds call, in the nav2 costmap global frame.
+  std::vector<geometry_msgs::msg::Point> transformed_footprint_;
 
   // Slices received while a clear request is pending predate the clear, so they are dropped.
   int pending_clears_ = 0;
