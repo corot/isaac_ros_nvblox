@@ -89,6 +89,8 @@ void NvbloxCostmapLayer::updateBounds(
     for (const auto & point : transformed_footprint_) {
       touch(point.x, point.y, min_x, min_y, max_x, max_y);
     }
+  } else {
+    transformed_footprint_.clear();
   }
 
   // We give the full AABB of the map that we have available to the
@@ -226,7 +228,7 @@ void NvbloxCostmapLayer::updateCosts(
   }
 
   // The robot cannot be inside an obstacle, so what nvblox reports there is a mapping artifact.
-  if (footprint_clearing_enabled_ && !transformed_footprint_.empty()) {
+  if (!transformed_footprint_.empty()) {
     setConvexPolygonCost(transformed_footprint_, nav2_costmap_2d::FREE_SPACE);
   }
 
